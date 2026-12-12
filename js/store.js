@@ -20,6 +20,7 @@ const Store = (() => {
     nopts: 4,                                      // 4 | 6 | 8
     answer: 'choice',                              // choice | type
     nq: 10,                                        // 10 | 20 | 50 | 0 (todas)
+    timer: true,                                   // true = con tiempo, false = sin tiempo
   };
 
   return {

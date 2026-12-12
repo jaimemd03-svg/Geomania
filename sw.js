@@ -3,7 +3,7 @@
 // IMPORTANTE: si cambias algún archivo del juego, sube el número de VERSION
 // para que los móviles descarguen la versión nueva.
 // =========================================================
-const VERSION = 'geomania-v2';
+const VERSION = 'geomania-v5';
 
 importScripts('js/filelist.js');   // define self.FLAG_FILES (lista de banderas)
 

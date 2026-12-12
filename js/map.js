@@ -48,7 +48,15 @@ const GeoMap = (() => {
     const fc = topojson.feature(WORLD, WORLD.objects.countries);
     projection.fitSize([W, H], { type: 'Sphere' });
     for (const f of fc.features) {
-      const k = keyOf(f);
+      let k = keyOf(f);
+      // Si dos siluetas comparten código (p. ej. Australia e islas Ashmore, ambas "036"),
+      // el código se queda para la más grande y la otra se guarda por su nombre
+      if (feats[k]) {
+        const other = 'name:' + f.properties.name;
+        if (d3.geoArea(f) > d3.geoArea(feats[k].f)) {
+          feats['name:' + feats[k].f.properties.name] = feats[k];
+        } else k = other;
+      }
       feats[k] = { f, main: mainPolygon(f) };
     }
     for (const c of COUNTRIES) {

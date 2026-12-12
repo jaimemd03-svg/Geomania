@@ -150,10 +150,14 @@
     }
     body.appendChild(segment('Preguntas', [[10, '10'], [20, '20'], [50, '50'], [0, 'Todas']],
       v => S.nq === v, v => { S.nq = v; }));
+    body.appendChild(segment('Tiempo', [
+      [true, '⏱️ Con tiempo', 'más puntos si eres rápido'],
+      [false, '♾️ Sin tiempo', 'piensa con calma'],
+    ], v => S.timer === v, v => { S.timer = v; }));
 
     const n = Quiz.pool(S).length;
     const nq = S.nq ? Math.min(S.nq, n) : n;
-    $('#pool-info').textContent = `${n} países disponibles · ${nq} preguntas · 3 vidas ❤️`;
+    $('#pool-info').textContent = `${n} países disponibles · ${nq} preguntas · 3 vidas ❤️${S.timer ? '' : ' · sin tiempo'}`;
   }
 
   $('#btn-play').onclick = () => {
@@ -334,6 +338,13 @@
       }
       T.elapsed += Math.max(0, now - T.last);
       T.last = now;
+      paintTimerMode();
+      if (!G.settings.timer) {  // sin tiempo: la barra se queda llena y nunca se acaba
+        fill.style.width = '100%';
+        fill.className = 'timer-fill';
+        T.raf = requestAnimationFrame(loop);
+        return;
+      }
       const frac = Math.max(0, 1 - T.elapsed / T.total);
       fill.style.width = frac * 100 + '%';
       fill.className = 'timer-fill' + (frac < 0.25 ? ' low' : frac < 0.5 ? ' mid' : '');
@@ -347,9 +358,15 @@
   function stopTimer() {
     if (!T) return null;
     cancelAnimationFrame(T.raf);
-    const r = { sec: T.elapsed / 1000, frac: Math.max(0, 1 - T.elapsed / T.total) };
+    // Sin tiempo no hay bonus por rapidez
+    const frac = G && !G.settings.timer ? 0 : Math.max(0, 1 - T.elapsed / T.total);
+    const r = { sec: T.elapsed / 1000, frac };
     T = null;
     return r;
+  }
+  // La barra del reloj se ve apagada cuando se juega sin tiempo
+  function paintTimerMode() {
+    $('.progress-row .timer').classList.toggle('off', !!G && !G.settings.timer);
   }
   // Si la app pasa a segundo plano, el reloj no corre
   // y además la partida se pausa sola
@@ -368,6 +385,7 @@
       `Pregunta ${Math.min(G.i + 1, G.questions.length)} de ${G.questions.length} · ${G.score} puntos · ${'❤️'.repeat(G.lives) || '💔'}`;
     resetQuitButton();
     paintToggles();
+    paintTimerButton();
     $('#pause').classList.add('show');
     if (!silent) FX.play('click');
   }
@@ -390,6 +408,22 @@
   }
   $('#btn-pause').onclick = () => pause();
   $('#btn-resume').onclick = resume;
+
+  // Cambiar entre con tiempo y sin tiempo en mitad de la partida
+  function paintTimerButton() {
+    if (!G) return;
+    $('#btn-pause-timer').textContent = G.settings.timer ? '♾️ Jugar sin tiempo' : '⏱️ Jugar con tiempo';
+  }
+  $('#btn-pause-timer').onclick = () => {
+    if (!G) return;
+    G.settings.timer = !G.settings.timer;
+    Store.saveSettings(G.settings);          // se recuerda para la próxima partida
+    if (G.settings.timer && T) T.elapsed = 0; // al volver a poner tiempo, la pregunta empieza con el reloj lleno
+    FX.play('click');
+    toast(G.settings.timer ? '⏱️ Tiempo activado' : '♾️ Sin tiempo: piensa con calma');
+    paintTimerButton();
+    paintTimerMode();
+  };
   // Abandonar pide un segundo toque para no salir sin querer
   $('#btn-quit').onclick = () => {
     const b = $('#btn-quit');

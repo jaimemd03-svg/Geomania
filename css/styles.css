@@ -239,6 +239,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .timer-fill { height: 100%; width: 100%; border-radius: 99px; background: linear-gradient(90deg, #22c55e, #84cc16); transition: background .3s; }
 .timer-fill.mid { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
 .timer-fill.low { background: linear-gradient(90deg, #ef4444, #f97316); }
+.timer.off .timer-fill { background: repeating-linear-gradient(45deg, var(--muted) 0 8px, transparent 8px 16px); opacity: .35; }
 
 .game-body { flex: 1; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
 .game-body.anim-in { animation: q-in .3s ease; }
@@ -486,6 +487,11 @@ h2.section { font-size: 18px; margin: 22px 0 8px; text-align: left; }
   .mode-card.wide { grid-column: span 3; }
   .choice { min-height: 64px; font-size: 19px; }
   .prompt .q-flag { max-height: 34vh; }
+  /* Mapa → Bandera: mapa y banderas más pequeños para que quepa todo sin taparse */
+  .prompt.with-map { flex: 0 1 auto; height: 44vh; }
+  .prompt.with-map + .answer { flex: 1; min-height: 0; justify-content: center; }
+  .prompt.with-map + .answer .choices.flags { width: 100%; max-width: 620px; margin: 0 auto; }
+  .prompt.with-map + .answer .choice.flag-choice img { max-height: 15vh; }
 }
 @media (min-width: 640px) and (min-height: 700px) {
   .choices.flags.n8 { grid-template-columns: repeat(4, 1fr); }
