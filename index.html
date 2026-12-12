@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+  <title>Geomanía</title>
+  <meta name="description" content="Juego para practicar países, banderas, capitales y mapas.">
+  <meta name="theme-color" content="#6c3bff">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Geomanía">
+  <link rel="stylesheet" href="css/styles.css">
+  <script>
+    // Aplica el tema guardado antes de pintar la página (evita un parpadeo)
+    (function () {
+      var t = null;
+      try { t = JSON.parse(localStorage.getItem('geo.prefs') || '{}').theme; } catch (e) {}
+      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+</head>
+<body>
+  <div id="app">
+
+    <!-- ============ INICIO ============ -->
+    <section id="screen-home" class="screen active">
+      <header class="topbar">
+        <div class="logo"><span class="logo-globe">🌍</span> <span class="logo-text">Geomanía</span></div>
+        <div class="topbar-actions">
+          <button class="icon-btn" id="btn-sound" aria-label="Sonido">🔊</button>
+          <button class="icon-btn" id="btn-theme" aria-label="Tema">🌙</button>
+        </div>
+      </header>
+      <p class="subtitle">¿Cuánto sabes del mundo? Elige un modo de juego</p>
+      <div id="mode-grid" class="mode-grid"></div>
+      <button class="big-btn secondary" id="btn-stats">📊 Estadísticas</button>
+      <p class="credits">Mapa: Natural Earth · Banderas: flag-icons y Wikimedia Commons</p>
+    </section>
+
+    <!-- ============ CONFIGURACIÓN ============ -->
+    <section id="screen-setup" class="screen">
+      <header class="topbar">
+        <button class="icon-btn" data-back aria-label="Volver">←</button>
+        <div class="topbar-title" id="setup-title">Modo</div>
+        <span class="icon-btn-placeholder"></span>
+      </header>
+      <div class="setup-body" id="setup-body"></div>
+      <div class="setup-footer">
+        <div class="pool-info" id="pool-info"></div>
+        <button class="big-btn primary" id="btn-play">¡Jugar! ▶</button>
+      </div>
+    </section>
+
+    <!-- ============ PARTIDA ============ -->
+    <section id="screen-game" class="screen">
+      <header class="hud">
+        <button class="icon-btn small" id="btn-pause" aria-label="Pausa">⏸</button>
+        <div class="lives" id="hud-lives"></div>
+        <div class="hud-score"><span id="hud-score">0</span><small>pts</small></div>
+        <div class="hud-streak" id="hud-streak"></div>
+      </header>
+      <div class="progress-row">
+        <span id="hud-progress">1/10</span>
+        <div class="timer"><div class="timer-fill" id="timer-fill"></div></div>
+      </div>
+      <div class="game-body" id="game-body">
+        <div class="prompt" id="prompt"></div>
+        <div class="answer" id="answer"></div>
+      </div>
+      <div class="feedback" id="feedback"></div>
+      <div class="streak-pop" id="streak-pop"></div>
+
+      <!-- Menú de pausa -->
+      <div class="pause-overlay" id="pause">
+        <div class="pause-card">
+          <div class="pause-title">⏸ Pausa</div>
+          <div class="pause-info" id="pause-info"></div>
+          <button class="big-btn primary" id="btn-resume">▶ Reanudar</button>
+          <div class="pause-row">
+            <button class="big-btn secondary" id="btn-pause-sound">🔊 Sonido</button>
+            <button class="big-btn secondary" id="btn-pause-theme">🌙 Tema</button>
+          </div>
+          <button class="big-btn secondary danger" id="btn-quit">🚪 Abandonar partida</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ RESULTADOS ============ -->
+    <section id="screen-results" class="screen">
+      <div class="results-body" id="results-body"></div>
+    </section>
+
+    <!-- ============ ESTADÍSTICAS ============ -->
+    <section id="screen-stats" class="screen">
+      <header class="topbar">
+        <button class="icon-btn" data-back aria-label="Volver">←</button>
+        <div class="topbar-title">Estadísticas</div>
+        <span class="icon-btn-placeholder"></span>
+      </header>
+      <div class="stats-body" id="stats-body"></div>
+    </section>
+
+    <!-- El mapa se crea una vez y se mueve a donde haga falta -->
+    <div id="map-holder" hidden>
+      <div class="map-wrap" id="map-wrap">
+        <div class="map-zoom">
+          <button class="icon-btn small" id="map-zoom-in" aria-label="Acercar">＋</button>
+          <button class="icon-btn small" id="map-zoom-out" aria-label="Alejar">－</button>
+          <button class="icon-btn small" id="map-zoom-reset" aria-label="Ver todo">⤢</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="confetti"></canvas>
+  <div id="toast" class="toast"></div>
+
+  <script src="vendor/d3.min.js"></script>
+  <script src="vendor/topojson-client.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/fx.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/quiz.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    // Service worker: permite jugar sin internet (solo funciona en http/https, no al abrir el archivo directamente)
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('sw.js').catch(function (e) { console.warn('SW', e); });
+    }
+  </script>
+</body>
+</html>
